@@ -8,16 +8,19 @@ interface ProductProps {
     title: string
     price: number
     image_url: string
+    images?: string[]
     category: string
   }
 }
 
 export default function ProductCard({ product }: ProductProps) {
+  const thumbnail = product.images?.[0] || product.image_url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=2000&auto=format&fit=crop';
+  
   return (
     <Link href={`/products/${product.id}`} className="group flex flex-col rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-4 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
       <div className="relative aspect-square w-full mb-4 overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
         <Image
-          src={product.image_url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=2000&auto=format&fit=crop'} 
+          src={thumbnail} 
           alt={product.title}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-300"

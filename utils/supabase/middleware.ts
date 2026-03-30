@@ -34,8 +34,7 @@ export async function updateSession(request: NextRequest) {
 
   // Define protected routes
   const isProtectedPath = request.nextUrl.pathname.startsWith('/dashboard') || 
-                          request.nextUrl.pathname.startsWith('/checkout') ||
-                          request.nextUrl.pathname.startsWith('/vendors/dashboard')
+                          request.nextUrl.pathname.startsWith('/checkout')
 
   if (isProtectedPath && !user) {
     // If the user is unauthenticated and hits a protected route, redirect to login.

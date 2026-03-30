@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import ProductCard from '@/components/ProductCard'
 import ProductSkeleton from '@/components/ProductSkeleton'
+import ProductSearch from '@/components/ProductSearch'
 import { Suspense } from 'react'
 
 export default async function ProductsPage({
@@ -14,22 +15,22 @@ export default async function ProductsPage({
     <div className="container mx-auto px-4 py-16">
       <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight font-poppins mb-2">Our Products</h1>
-          <p className="text-gray-500 dark:text-gray-400">Discover premium items from verified vendors.</p>
+          <h1 className="text-4xl font-extrabold tracking-tight font-poppins mb-2">
+            {category ? `${category} Collection` : 'Our Products'}
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400">
+            {category ? `Explore our finest selection of ${category.toLowerCase()} products.` : 'Discover our curated collection of premium items.'}
+          </p>
         </div>
         
         {/* Simple Filters implementation mapping to query params via Link or Form */}
-        <div className="flex gap-4 w-full md:w-auto">
-          <input 
-            type="search" 
-            placeholder="Search products..." 
-            className="w-full md:w-64 rounded-xl border border-gray-300 dark:border-gray-700 bg-transparent px-4 py-2 outline-none focus:ring-2 focus:ring-purple-500"
-          />
+        <div className="flex gap-4 w-full md:w-auto mt-4 md:mt-0">
+          <ProductSearch />
         </div>
       </div>
 
       <Suspense fallback={
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 opacity-30 pointer-events-none transition-opacity">
           {Array.from({ length: 8 }).map((_, i) => <ProductSkeleton key={i} />)}
         </div>
       }>

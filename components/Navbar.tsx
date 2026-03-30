@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import AuthModal from './AuthModal';
 import { createClient } from '@/utils/supabase/client';
-import { logout } from '@/app/auth/actions';
 import { useCart } from './CartProvider';
+import { logout } from '@/app/auth/actions';
+import { LogOut, Loader2 } from 'lucide-react';
 
 function CartBadge() {
   const { totalItems } = useCart();
@@ -26,20 +27,43 @@ export default function Navbar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalIsLogin, setModalIsLogin] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
-    // Fetch initial user
-    const fetchUser = async () => {
+    // Fetch initial user and profile
+    const fetchUserAndProfile = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
+      if (user) {
+        // Fetch role from profiles table directly for accuracy
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .single();
+        
+        setUser({ ...user, role: profile?.role || 'customer' });
+      } else {
+        setUser(null);
+        setIsLoggingOut(false);
+      }
     };
-    fetchUser();
+    fetchUserAndProfile();
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user || null);
+      async (_event, session) => {
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
+          setUser({ ...session.user, role: profile?.role || 'customer' });
+        } else {
+          setUser(null);
+          setIsLoggingOut(false);
+        }
       }
     );
 
@@ -56,20 +80,38 @@ export default function Navbar() {
     setIsModalOpen(true);
   };
 
+  async function handleLogout() {
+    setIsLoggingOut(true);
+    try {
+      // 1. Sign out on client to trigger immediate UI update
+      await supabase.auth.signOut();
+      
+      // 2. Call server action to clear session cookies
+      await logout();
+      
+      // 3. Force full page reload/redirect for absolute clean state
+      window.location.href = '/auth';
+    } catch (err) {
+      console.error('Logout failed:', err);
+      setIsLoggingOut(false);
+    }
+  }
+
   return (
     <>
       <nav className="sticky top-0 z-50 w-full border-b border-gray-200/20 bg-background/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="text-2xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-500 font-poppins">
+          <Link href="/" className="flex items-center gap-2 group z-[60]">
+            <span className="text-2xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-500 font-poppins hover:opacity-80 transition-opacity">
               Zate
             </span>
           </Link>
           <div className="hidden md:flex gap-6">
             <Link href="/products" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">Products</Link>
             <Link href="/categories" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">Categories</Link>
-            <Link href="/vendors" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">Vendors</Link>
-            <Link href="/vendors/products/new" className="text-sm font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 transition-colors">Sell</Link>
+            {['admin', 'manager'].includes(user?.role) && (
+              <Link href="/dashboard" className="text-sm font-bold text-purple-600 dark:text-purple-400 hover:text-purple-500 transition-colors">Admin</Link>
+            )}
           </div>
           <div className="flex items-center gap-4">
             <Link href="/cart" className="relative p-2 text-gray-500 hover:text-purple-500 transition-colors">
@@ -80,27 +122,26 @@ export default function Navbar() {
             </Link>
 
             {user ? (
-              <>
-                <div className="flex items-center gap-3 ml-2 border border-gray-200 dark:border-gray-800 rounded-full py-1.5 px-3">
+              <div className="flex items-center gap-2">
+                <Link href="/dashboard" className="flex items-center gap-3 border border-gray-200 dark:border-gray-800 rounded-full py-1.5 px-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer">
                   <div className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 text-white text-xs font-bold shadow-sm">
                     {(user.user_metadata?.full_name?.charAt(0) || user.email?.charAt(0) || 'U').toUpperCase()}
                   </div>
                   <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 hidden sm:block truncate max-w-[120px]">
                     {user.user_metadata?.full_name || user.email?.split('@')[0]}
                   </span>
-                  <div className="w-px h-4 bg-gray-200 dark:bg-gray-800 mx-1"></div>
-                  <Link href="/dashboard" className="text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                    Dashboard
-                  </Link>
-                  <div className="w-px h-4 bg-gray-200 dark:bg-gray-800 mx-1"></div>
-                  <button onClick={async () => {
-                    await supabase.auth.signOut();
-                    window.location.reload();
-                  }} type="button" className="text-xs font-medium text-gray-500 hover:text-red-500 transition-colors">
-                    Logout
-                  </button>
-                </div>
-              </>
+                </Link>
+                
+                <button 
+                  disabled={isLoggingOut}
+                  onClick={handleLogout} 
+                  type="button" 
+                  className="p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-all disabled:opacity-50"
+                  title="Logout"
+                >
+                  {isLoggingOut ? <Loader2 className="w-5 h-5 animate-spin" /> : <LogOut className="w-5 h-5" />}
+                </button>
+              </div>
             ) : (
               <>
                 <button onClick={openLogin} className="text-sm font-medium hover:text-purple-500 transition-colors">Login</button>

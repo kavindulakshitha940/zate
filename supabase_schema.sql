@@ -5,7 +5,7 @@ CREATE TABLE public.profiles (
   id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
   name TEXT,
   email TEXT UNIQUE NOT NULL,
-  role TEXT CHECK (role IN ('customer', 'vendor', 'admin')) DEFAULT 'customer',
+  role TEXT CHECK (role IN ('customer', 'vendor', 'admin', 'manager')) DEFAULT 'customer',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -40,14 +40,32 @@ ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Products are viewable by everyone." 
 ON public.products FOR SELECT USING (true);
 
-CREATE POLICY "Vendors can insert their own products." 
-ON public.products FOR INSERT WITH CHECK (auth.uid() = vendor_id);
+CREATE POLICY "Admins and Managers can insert products." 
+ON public.products FOR INSERT WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE public.profiles.id = auth.uid() 
+    AND public.profiles.role IN ('admin', 'manager')
+  )
+);
 
-CREATE POLICY "Vendors can update their own products." 
-ON public.products FOR UPDATE USING (auth.uid() = vendor_id);
+CREATE POLICY "Admins and Managers can update products." 
+ON public.products FOR UPDATE USING (
+  EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE public.profiles.id = auth.uid() 
+    AND public.profiles.role IN ('admin', 'manager')
+  )
+);
 
-CREATE POLICY "Vendors can delete their own products." 
-ON public.products FOR DELETE USING (auth.uid() = vendor_id);
+CREATE POLICY "Admins and Managers can delete products." 
+ON public.products FOR DELETE USING (
+  EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE public.profiles.id = auth.uid() 
+    AND public.profiles.role IN ('admin', 'manager')
+  )
+);
 
 -- ==========================================
 -- 3. Orders Table

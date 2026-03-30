@@ -39,9 +39,14 @@ export default function AuthModal({ isOpen, onClose, defaultIsLogin = true }: Au
     if (res?.error) {
       setErrorMsg(res.error)
       setLoading(false)
-    } else {
-      onClose()
-      setLoading(false)
+    } else if (res?.success) {
+      if (res.message) {
+        setErrorMsg(res.message) // Show success message (e.g. check email)
+        setLoading(false)
+      } else {
+        // Full reload to ensure layout and auth state are synced
+        window.location.href = '/'
+      }
     }
   }
 
@@ -91,13 +96,6 @@ export default function AuthModal({ isOpen, onClose, defaultIsLogin = true }: Au
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
                 <input required type="text" name="full_name" placeholder="John Doe" className="rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-purple-500 transition-all"/>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Account Type</label>
-                <select name="role" className="rounded-lg border border-gray-300 dark:border-gray-700 bg-transparent px-3 py-2 outline-none focus:ring-2 focus:ring-purple-500 transition-all">
-                  <option value="customer" className="text-black">Customer</option>
-                  <option value="vendor" className="text-black">Vendor</option>
-                </select>
               </div>
             </>
           )}

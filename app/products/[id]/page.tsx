@@ -1,33 +1,89 @@
-import { createClient } from '@/utils/supabase/server'
+'use client'
+
+import { createClient } from '@/utils/supabase/client'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { useState, useEffect } from 'react'
 import AddToCartButton from '@/components/AddToCartButton'
+import { Loader2 } from 'lucide-react'
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const supabase = await createClient()
+export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const [id, setId] = useState<string | null>(null);
+  const [product, setProduct] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeImage, setActiveImage] = useState<string | null>(null);
 
-  const { data: product, error } = await supabase
-    .from('products')
-    .select('*, vendor:profiles(name)')
-    .eq('id', id)
-    .single()
+  useEffect(() => {
+    params.then(p => setId(p.id));
+  }, [params]);
 
-  if (error || !product) {
-    notFound()
+  useEffect(() => {
+    if (!id) return;
+    const supabase = createClient();
+    async function fetchProduct() {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*, vendor:profiles(name)')
+        .eq('id', id)
+        .single();
+      
+      if (error || !data) {
+        setProduct(null);
+      } else {
+        setProduct(data);
+        const initialImage = data.images?.[0] || data.image_url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=2000&auto=format&fit=crop';
+        setActiveImage(initialImage);
+      }
+      setLoading(false);
+    }
+    fetchProduct();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-10 h-10 animate-spin text-purple-600" />
+      </div>
+    );
   }
+
+  if (!product) {
+    notFound();
+  }
+
+  const gallery = product.images?.length > 0 ? product.images : [product.image_url].filter(Boolean);
+  if (gallery.length === 0) gallery.push('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=2000&auto=format&fit=crop');
 
   return (
     <div className="container mx-auto px-4 py-16">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24">
         {/* Image Gallery */}
-        <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-gray-100 dark:bg-gray-800 shadow-2xl">
-          <Image
-            src={product.image_url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=2000&auto=format&fit=crop'} 
-            alt={product.title}
-            fill
-            className="object-cover"
-          />
+        <div className="space-y-6">
+          <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-gray-100 dark:bg-gray-800 shadow-2xl transition-all duration-500">
+            <Image
+              src={activeImage || gallery[0]} 
+              alt={product.title}
+              fill
+              className="object-cover hover:scale-105 transition-transform duration-700"
+              priority
+            />
+          </div>
+          
+          {gallery.length > 1 && (
+            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+              {gallery.map((img: string, i: number) => (
+                <button 
+                  key={i}
+                  onClick={() => setActiveImage(img)}
+                  className={`relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-all ${
+                    activeImage === img ? 'border-purple-600 scale-105' : 'border-transparent opacity-60 hover:opacity-100'
+                  }`}
+                >
+                  <Image src={img} alt={`${product.title} ${i}`} fill className="object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Product Details */}

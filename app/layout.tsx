@@ -21,7 +21,7 @@ import { CartProvider } from "@/components/CartProvider";
 
 export const metadata: Metadata = {
   title: "Zate Online Store",
-  description: "Advanced Multi-Vendor eCommerce Platform",
+  description: "Premium eCommerce Experience",
 };
 
 export default function RootLayout({

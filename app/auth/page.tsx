@@ -15,17 +15,18 @@ export default function AuthPage() {
     setLoading(true)
     setErrorMsg('')
     const formData = new FormData(e.currentTarget)
-    
-    let res;
-    if (isLogin) {
-      res = await login(formData)
-    } else {
-      res = await signup(formData)
-    }
+    const res = isLogin ? await login(formData) : await signup(formData)
     
     if (res?.error) {
       setErrorMsg(res.error)
       setLoading(false)
+    } else if (res?.success) {
+      if (res.message) {
+        setErrorMsg(res.message)
+        setLoading(false)
+      } else {
+        window.location.href = '/'
+      }
     }
   }
 

@@ -22,19 +22,19 @@ export default async function Home() {
         <div className="mx-auto max-w-2xl text-center text-foreground z-10">
           <div className="hidden sm:mb-8 sm:flex sm:justify-center">
             <div className="relative rounded-full px-3 py-1 text-sm leading-6 text-foreground/70 ring-1 ring-gray-900/10 dark:ring-white/10 hover:ring-gray-900/20 dark:hover:ring-white/20 transition-all font-inter">
-              Announcing our brand new vendor tools.{' '}
-              <Link href="/vendors/register" className="font-semibold text-purple-600 dark:text-purple-400">
+              New arrivals just landed!{' '}
+              <Link href="/products" className="font-semibold text-purple-600 dark:text-purple-400">
                 <span className="absolute inset-0" aria-hidden="true" />
-                Read more <span aria-hidden="true">&rarr;</span>
+                Shop Now <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl font-poppins text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-gray-500 dark:from-white dark:to-gray-400 pb-2">
-            The marketplace for the modern internet.
+            Zate Online Store.
           </h1>
           <p className="mt-6 text-lg leading-8 text-foreground/70 font-inter max-w-xl mx-auto">
-            Zate integrates vendors, buyers, and creators into a single unified platform. 
-            Discover premium products, set up an advanced storefront, and track analytics in real time.
+            Discover a curated collection of premium products at Zate. 
+            Experience high-quality items and seamless checkout in our official store.
           </p>
           <div className="mt-10 flex items-center justify-center gap-x-6">
             <Link
@@ -43,8 +43,8 @@ export default async function Home() {
             >
               Start Shopping
             </Link>
-            <Link href="/vendors" className="text-sm font-semibold leading-6 text-foreground hover:text-purple-500 transition-colors flex items-center gap-2 group">
-              Explore Vendors <span className="group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+            <Link href="/categories" className="text-sm font-semibold leading-6 text-foreground hover:text-purple-500 transition-colors flex items-center gap-2 group">
+              Browse Categories <span className="group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -70,7 +70,7 @@ export default async function Home() {
           </div>
         ) : (
           <div className="text-center py-20 bg-gray-50 dark:bg-gray-900/50 rounded-3xl border border-gray-200/50 dark:border-gray-800/50">
-            <p className="text-gray-500">Products will appear here once vendors start posting!</p>
+            <p className="text-gray-500">New products coming soon to Zate Online Store!</p>
           </div>
         )}
       </div>
